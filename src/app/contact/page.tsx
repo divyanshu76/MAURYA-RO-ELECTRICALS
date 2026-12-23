@@ -10,7 +10,7 @@ import { pageMetadata, pageSchema } from "@/lib/seo";
 import { services } from "@/lib/services";
 
 const page = {
-  title: "Contact and Directions in Mau",
+  title: "Contact and Directions in Ratanpura and Mau",
   description:
     "Call or WhatsApp +91 96549 22408 about wiring, lighting, plumbing or RO installation. Ratanpura Sabzi Mandi, NH 36, Mau, Uttar Pradesh 221706.",
   path: "/contact",

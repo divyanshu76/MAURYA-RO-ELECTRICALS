@@ -56,7 +56,7 @@ export const services: Service[] = [
     heading: "Home wiring installation in Mau",
     intro:
       "Wiring for a new house, an extra room or a full rewire during rebuilding. Circuits are planned first, then fitted and tested.",
-    metaTitle: "Home Wiring Installation in Mau",
+    metaTitle: "Home Wiring Installation in Ratanpura and Mau",
     metaDescription:
       "House wiring installation in Ratanpura and Mau: new circuits, switchboards, MCB boards, sockets and earthing. Call or WhatsApp +91 96549 22408.",
     workHeading: "What gets installed",
@@ -113,7 +113,7 @@ export const services: Service[] = [
     heading: "Lighting installation in Mau",
     intro:
       "Good lighting is mostly position. Decide where the light has to fall, then fit the point, the switch and the lamp to suit.",
-    metaTitle: "Lighting Installation in Mau",
+    metaTitle: "Lighting Installation in Ratanpura and Mau",
     metaDescription:
       "Lighting installation in Ratanpura and Mau: ceiling lights, LED panels, tube lights and outdoor lights with new points and switches. Call +91 96549 22408.",
     workHeading: "What gets installed",
@@ -163,7 +163,7 @@ export const services: Service[] = [
     heading: "Plumbing installation in Mau",
     intro:
       "New water lines for a kitchen, a bathroom or a purifier. Joints are tested under pressure while you can still see them.",
-    metaTitle: "Plumbing Installation in Mau",
+    metaTitle: "Plumbing Installation in Ratanpura and Mau",
     metaDescription:
       "Plumbing installation in Ratanpura and Mau: water supply lines, taps, valves and kitchen or bathroom connections. Call or WhatsApp +91 96549 22408.",
     workHeading: "What gets installed",
@@ -209,7 +209,7 @@ export const services: Service[] = [
     heading: "RO purifier installation in Mau",
     intro:
       "A purifier needs a sound wall, a steady inlet, a proper drain and its own power point. All four are planned together here.",
-    metaTitle: "RO Purifier Installation in Mau",
+    metaTitle: "RO Purifier Installation in Ratanpura and Mau",
     metaDescription:
       "RO water purifier installation in Ratanpura and Mau: wall mounting, water inlet, drain line, power point and first flush. WhatsApp +91 96549 22408.",
     workHeading: "What the installation covers",

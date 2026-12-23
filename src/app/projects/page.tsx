@@ -9,7 +9,7 @@ import { getPhotos } from "@/lib/photos";
 import { pageMetadata, pageSchema } from "@/lib/seo";
 
 const page = {
-  title: "Our Installation Work in Mau",
+  title: "Our Installation Work in Ratanpura and Mau",
   description:
     "Wiring, lighting, plumbing and RO purifier installations by MAURYA RO & ELECTRICALS in Ratanpura and Mau. Only photographs of our own work are shown.",
   path: "/projects",

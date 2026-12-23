@@ -22,9 +22,9 @@ export function pageMetadata(input: PageInfo): Metadata {
       title: fullTitle,
       description,
       url: path,
-      images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: `${business.name}, Ratanpura, Mau` }],
+      images: [{ url: "/images/og-logo.jpg", width: 1200, height: 630, alt: `${business.name} logo` }],
     },
-    twitter: { card: "summary_large_image", title: fullTitle, description, images: ["/images/og.jpg"] },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: ["/images/og-logo.jpg"] },
   };
 }
 
@@ -44,7 +44,7 @@ export function localBusinessSchema() {
     name: business.name,
     alternateName: business.alternateName,
     url: siteUrl,
-    image: `${siteUrl}/images/og.jpg`,
+    image: `${siteUrl}/images/og-logo.jpg`,
     logo: `${siteUrl}/images/logo.png`,
     telephone: business.phone.e164,
     email: business.email,
