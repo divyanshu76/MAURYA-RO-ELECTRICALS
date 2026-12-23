@@ -2,16 +2,21 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
 import { Panel } from "@/components/panel";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { pageMetadata, pageSchema } from "@/lib/seo";
 import { addressLine, business, mailHref, telHref } from "@/lib/site";
 
-export const metadata: Metadata = pageMetadata({
+const page = {
   title: "Privacy Policy",
-  description: "What happens to your details when you use the MAURYA RO & ELECTRICALS website, inquiry form, WhatsApp link and map.",
+  description: "What happens to your details when you use the MAURYA RO & ELECTRICALS website, quotation and inquiry forms, WhatsApp link and map.",
   path: "/privacy-policy",
-});
+};
+export const metadata: Metadata = pageMetadata(page);
 
 const sections = [
+  {
+    title: "The quotation request",
+    text: "The quotation form asks for your name, mobile number, location, the installation you need, a description of the work and the best time to contact you. A budget and a visit date are optional. These details stay in your browser. They are not stored on this website or sent to a server of ours. When you choose to continue, your browser places them in a WhatsApp link, and we receive them only if you press send there.",
+  },
   {
     title: "The inquiry form",
     text: "The form asks for your name, the installation you need, your location and a description of the work. This website does not store those details or send them to a server of ours. When you continue, your browser places them in a WhatsApp link. We receive them only if you press send in WhatsApp.",
@@ -45,8 +50,8 @@ const sections = [
 export default function PrivacyPage() {
   return (
     <>
-      <JsonLd data={breadcrumbSchema("Privacy policy", "/privacy-policy")} />
-      <PageHero tone="dew" lines={["Privacy policy"]}>
+      <JsonLd data={pageSchema(page)} />
+      <PageHero tone="dew" crumb={{ name: "Privacy policy", path: page.path }} lines={["Privacy policy"]}>
         <p className="mt-6">Last updated <time dateTime="2026-12-24">24 December 2026</time></p>
       </PageHero>
       <Panel tone="frost" label="Policy">

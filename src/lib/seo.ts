@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import { addressLine, business, mapLinkUrl, siteUrl } from "./site";
 import { services, type Question, type Service } from "./services";
 
-export function pageMetadata(input: { title: string; description: string; path: string }): Metadata {
+export interface PageInfo {
+  title: string;
+  description: string;
+  path: string;
+}
+
+export function pageMetadata(input: PageInfo): Metadata {
   const { title, description, path } = input;
   const fullTitle = `${title} | ${business.name}`;
   return {
@@ -22,6 +28,7 @@ export function pageMetadata(input: { title: string; description: string; path: 
   };
 }
 
+const { hours } = business;
 const businessId = `${siteUrl}/#business`;
 const ownerId = `${siteUrl}/#owner`;
 const areaServed = [
@@ -52,6 +59,9 @@ export function localBusinessSchema() {
       addressCountry: business.address.country,
     },
     hasMap: mapLinkUrl,
+    ...(hours.confirmed && {
+      openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: hours.open.days, opens: hours.open.opens, closes: hours.open.closes },
+    }),
     areaServed,
     identifier: { "@type": "PropertyValue", propertyID: "Udyam Registration Number", value: business.udyam.number },
     description: `Home wiring, lighting, plumbing and RO water purifier installation at ${addressLine}.`,
@@ -76,6 +86,23 @@ export function serviceSchema(service: Service) {
     url: `${siteUrl}/${service.slug}`,
     provider: { "@type": "HomeAndConstructionBusiness", "@id": businessId, name: business.name },
     areaServed,
+  };
+}
+
+type PageType = "WebPage" | "AboutPage" | "ContactPage" | "CollectionPage";
+
+export function pageSchema(page: PageInfo, type: PageType = "WebPage") {
+  const url = page.path === "/" ? siteUrl : `${siteUrl}${page.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    "@id": `${url}#webpage`,
+    url,
+    name: page.title,
+    description: page.description,
+    inLanguage: "en-IN",
+    isPartOf: { "@type": "WebSite", "@id": `${siteUrl}/#website`, name: business.name, url: siteUrl },
+    about: { "@id": businessId },
   };
 }
 

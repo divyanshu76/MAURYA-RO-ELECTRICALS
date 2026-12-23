@@ -1,6 +1,7 @@
 import { AddressCard } from "./address-card";
 import { InquiryForm } from "./inquiry-form";
 import { Panel, type Tone } from "./panel";
+import { QuoteButton } from "./quote/quote-button";
 
 interface ContactSectionProps {
   heading: string;
@@ -21,10 +22,19 @@ export function ContactSection({ heading, intro, defaultService, tone = "frost" 
   );
 }
 
-export function ContactGrid({ defaultService }: { defaultService?: string }) {
+function ContactGrid({ defaultService }: { defaultService?: string }) {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[7fr_5fr]">
-      <InquiryForm defaultService={defaultService} />
+      <div className="grid gap-6">
+        <div className="grid items-end gap-6 rounded-[var(--radius-card)] bg-deep p-7 text-frost shadow-card sm:grid-cols-[1fr_auto] sm:p-10">
+          <div>
+            <h3 className="font-display text-card font-normal">Want a price for the work?</h3>
+            <p className="mt-3 max-w-[44ch]">Describe the work, your budget and a good day to visit. You check the message before it goes to WhatsApp.</p>
+          </div>
+          <QuoteButton service={defaultService} />
+        </div>
+        <InquiryForm defaultService={defaultService} />
+      </div>
       <AddressCard />
     </div>
   );

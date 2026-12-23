@@ -5,6 +5,7 @@ import { business, mailHref, mapLinkUrl, telHref } from "@/lib/site";
 import { quickMessage, whatsappUrl } from "@/lib/whatsapp";
 import { BrandMark } from "./brand";
 import { ButtonLink } from "./button";
+import { Hours } from "./hours";
 
 const pages = [
   { href: "/about", label: "About" },
@@ -56,6 +57,7 @@ export function SiteFooter() {
             <address className="py-2 not-italic">
               {business.address.street}<br />{business.address.city}, {business.address.state} {business.address.pin}
             </address>
+            <Hours className="py-2" />
             <ul data-reveal="list">
               <li><FooterLink href={telHref}>{business.phone.display}</FooterLink></li>
               <li><FooterLink href={mailHref}>{business.email}</FooterLink></li>

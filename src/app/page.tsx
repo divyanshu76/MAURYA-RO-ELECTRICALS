@@ -14,21 +14,23 @@ import { Stage } from "@/components/stage/stage";
 import { Testimonials } from "@/components/testimonials";
 import { WorkGallery } from "@/components/work-gallery";
 import { getPhotos } from "@/lib/photos";
-import { faqSchema, pageMetadata, websiteSchema } from "@/lib/seo";
+import { faqSchema, pageMetadata, pageSchema, websiteSchema } from "@/lib/seo";
 import { localQuestions } from "@/lib/services";
 
-export const metadata: Metadata = pageMetadata({
+const page = {
   title: "Wiring and RO Installation in Mau",
   description:
     "MAURYA RO & ELECTRICALS installs home wiring, lighting, plumbing and RO water purifiers in Ratanpura and Mau. Experience since 2009. +91 96549 22408.",
   path: "/",
-});
+};
+export const metadata: Metadata = pageMetadata(page);
 
 export default async function HomePage() {
   const photos = (await getPhotos("electrical", "lighting", "plumbing", "ro")).slice(0, 6);
   return (
     <>
       <JsonLd data={websiteSchema()} />
+      <JsonLd data={pageSchema(page)} />
       <JsonLd data={faqSchema(localQuestions)} />
       <Stage />
 
@@ -79,7 +81,7 @@ export default async function HomePage() {
 
       <Registration />
       <Testimonials />
-      <ContactSection heading="Tell us what you want installed" intro="Four short answers are enough to start. You can add photos in WhatsApp." />
+      <ContactSection heading="Tell us what you want installed" intro="Ask for a quotation, or send a quick question. You can add photos in WhatsApp." />
     </>
   );
 }

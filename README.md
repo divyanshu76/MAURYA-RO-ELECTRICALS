@@ -20,8 +20,9 @@ For the same reason use these scripts, not `npx next ...`.
 
 | To change | Edit |
 | --- | --- |
-| Phone, email, address, Udyam details, map links | `src/lib/site.ts` |
-| Service text and questions | `src/lib/services.ts` |
+| Phone, email, address, opening hours, Udyam details, map links | `src/lib/site.ts` |
+| Service text, tables and questions | `src/lib/services.ts` |
+| Quotation options, checks and WhatsApp message | `src/lib/quote.ts` |
 | Customer reviews | `src/lib/testimonials.ts` |
 | Navbar logo (transparent PNG) | `public/images/logo.png` |
 | Owner photo | `public/images/ram-bhavan-maurya.webp` |
@@ -36,7 +37,25 @@ For the same reason use these scripts, not `npx next ...`.
 Photos appear on the home page, Work and the matching service page. Shop photos appear on About and Work.
 Next.js converts them to AVIF or WebP. Around 2000 px wide is plenty.
 
+Until a folder has a photo, the Work page shows an empty frame for it (`src/components/photo-slots.tsx`).
+
 Use only real photographs, with the customer's permission. Reviews follow the same rule.
+
+### Opening hours
+
+`business.hours` holds the proposed hours. They stay off the site and out of structured data until `confirmed` is `true`.
+Set it only when the owner has agreed, and use the same hours on Google.
+
+## Quotation requests
+
+`src/components/quote/` holds the dialog. `QuoteButton` opens it from anywhere, and the form code downloads on first use.
+There is no server or database: the visitor checks the details, then sends them from their own WhatsApp.
+Photos are added in the WhatsApp chat, because the site has no secure upload.
+
+## Hindi answers
+
+`content/hi/faq.json` is an unpublished Hindi question bank. The public site is English only, so nothing imports this file.
+Do not add its text to pages as hidden content, or to structured data.
 
 ## Services
 

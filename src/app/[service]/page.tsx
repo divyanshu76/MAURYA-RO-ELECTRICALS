@@ -4,18 +4,20 @@ import { notFound } from "next/navigation";
 import { ContactButtons } from "@/components/contact-buttons";
 import { ContactSection } from "@/components/contact-section";
 import { InstallationDiagram } from "@/components/diagrams";
+import { GuideTable } from "@/components/guide-table";
 import { JsonLd } from "@/components/json-ld";
 import { LinkedText } from "@/components/linked-text";
 import { PageHero } from "@/components/page-hero";
 import { Panel } from "@/components/panel";
+import { QuoteButton } from "@/components/quote/quote-button";
 import { Questions } from "@/components/questions";
 import { ServiceCards } from "@/components/service-cards";
 import type { SetName } from "@/components/stage/film";
 import { InstallationPlayer } from "@/components/stage/player";
 import { WorkGallery } from "@/components/work-gallery";
 import { getPhotos, type PhotoCategory } from "@/lib/photos";
-import { breadcrumbSchema, faqSchema, pageMetadata, serviceSchema } from "@/lib/seo";
-import { getService, services, type ServiceSlug } from "@/lib/services";
+import { faqSchema, pageMetadata, pageSchema, serviceSchema } from "@/lib/seo";
+import { getService, services, type Service, type ServiceSlug } from "@/lib/services";
 
 interface PageProps {
   params: Promise<{ service: string }>;
@@ -35,13 +37,15 @@ const sets: Record<ServiceSlug, SetName> = {
   "ro-installation": "ro",
 };
 
+const pageInfo = (service: Service) => ({ title: service.metaTitle, description: service.metaDescription, path: `/${service.slug}` });
+
 export const dynamicParams = false;
 export const generateStaticParams = () => services.map(({ slug }) => ({ service: slug }));
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const service = getService((await params).service);
   if (!service) return {};
-  return pageMetadata({ title: service.metaTitle, description: service.metaDescription, path: `/${service.slug}` });
+  return pageMetadata(pageInfo(service));
 }
 
 export default async function ServicePage({ params }: PageProps) {
@@ -54,10 +58,11 @@ export default async function ServicePage({ params }: PageProps) {
     <>
       <JsonLd data={serviceSchema(service)} />
       <JsonLd data={faqSchema(service.questions)} />
-      <JsonLd data={breadcrumbSchema(service.name, `/${service.slug}`)} />
+      <JsonLd data={pageSchema(pageInfo(service))} />
 
       <PageHero
         tone={service.tone}
+        crumb={{ name: service.name, path: `/${service.slug}` }}
         lines={[service.heading.replace(/ in Mau$/, ""), "in Mau"]}
         aside={
           <InstallationPlayer set={sets[service.slug]}>
@@ -70,7 +75,8 @@ export default async function ServicePage({ params }: PageProps) {
         }
       >
         <p className="mb-9 mt-7 max-w-[46ch] text-lead">{service.intro}</p>
-        <ContactButtons dark={dark} service={service.name} />
+        <QuoteButton service={service.name} variant={dark ? "blush" : "deep"} className="mb-3 w-full sm:w-auto" />
+        <ContactButtons dark={dark} quiet service={service.name} />
       </PageHero>
 
       <Panel tone="frost">
@@ -130,6 +136,8 @@ export default async function ServicePage({ params }: PageProps) {
         </div>
       </Panel>
 
+      <Panel tone="dew"><GuideTable guide={service.guide} /></Panel>
+
       <Panel tone="frost">
         <div className="grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-20">
           <h2 data-reveal="title" className="text-section">Questions people ask</h2>
@@ -151,7 +159,7 @@ export default async function ServicePage({ params }: PageProps) {
 
       <ContactSection
         heading="Ask about your installation"
-        intro="Fill this in and it opens as a WhatsApp message. Add photos there if you have them."
+        intro="Ask for a quotation, or send a quick question. Both open as a WhatsApp message, where you can add photos."
         defaultService={service.name}
       />
     </>

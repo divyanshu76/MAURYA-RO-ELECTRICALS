@@ -1,12 +1,9 @@
-function resolveSiteUrl(): string {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
-  if (explicit) return explicit.replace(/\/+$/, "");
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (vercel) return `https://${vercel}`;
-  return "http://localhost:3000";
-}
+const PRODUCTION_URL = "https://mauryatech.shop";
 
-export const siteUrl = resolveSiteUrl();
+/** Every production build uses the live domain, so localhost can only appear in `npm run dev`. */
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === "production" ? PRODUCTION_URL : "http://localhost:3000")
+).replace(/\/+$/, "");
 
 /** Single source of truth for business facts. Checked against the Udyam certificate. */
 export const business = {
@@ -22,6 +19,18 @@ export const business = {
     state: "Uttar Pradesh",
     pin: "221706",
     country: "IN",
+  },
+  /**
+   * Proposed opening hours, Asia/Kolkata. Nothing on the site or in structured data shows them until the
+   * owner confirms and `confirmed` is set to true. Then use exactly the same hours on Google.
+   */
+  hours: {
+    confirmed: false as boolean,
+    open: { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: "09:00", closes: "17:00" },
+    lines: [
+      { days: "Monday to Saturday", time: "9:00 AM to 5:00 PM" },
+      { days: "Sunday", time: "Closed" },
+    ],
   },
   udyam: {
     number: "UDYAM-UP-55-0075941",

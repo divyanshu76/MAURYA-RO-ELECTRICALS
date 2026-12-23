@@ -1,5 +1,6 @@
 import { MapPin } from "lucide-react";
 import { business, hasExactPin, mailHref, mapEmbedUrl, mapLinkUrl, telHref } from "@/lib/site";
+import { Hours } from "./hours";
 
 /** Compact map with the address beside it. The marker belongs to the address: no pin is drawn on the map until one is confirmed. */
 export function AddressCard() {
@@ -26,6 +27,7 @@ export function AddressCard() {
           </p>
         </div>
       </div>
+      <Hours className="border-t border-slate/30 px-4 py-5" />
       <dl className="grid gap-4 border-t border-slate/30 px-4 pb-4 pt-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-[auto_1fr] xl:gap-8">
         <div>
           <dt className="text-[0.95rem]">Phone and WhatsApp</dt>

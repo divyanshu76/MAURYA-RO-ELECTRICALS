@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { MotionRoot } from "@/components/motion-root";
 import { QuickContact } from "@/components/quick-contact";
+import { QuoteDialog } from "@/components/quote/quote-dialog";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { localBusinessSchema } from "@/lib/seo";
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main id="main" tabIndex={-1} className="outline-none">{children}</main>
         <SiteFooter />
         <QuickContact />
+        <QuoteDialog />
         <MotionRoot />
         <JsonLd data={localBusinessSchema()} />
       </body>

@@ -70,6 +70,7 @@ export function InquiryForm({ defaultService = "" }: { defaultService?: string }
 
   return (
     <form ref={form} noValidate onSubmit={handleSubmit} onChange={() => handleChange()} className="grid gap-6 rounded-[var(--radius-card)] bg-white p-6 shadow-card sm:grid-cols-2 sm:p-10">
+      <h3 className="font-display text-card font-normal sm:col-span-2">Just have a question?</h3>
       <div>
         {label("name", "Your name")}
         <input {...field("name")} type="text" autoComplete="name" maxLength={80} />
