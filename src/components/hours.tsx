@@ -1,6 +1,6 @@
 import { business } from "@/lib/site";
 
-/** Opening hours. Renders nothing until the owner has confirmed them in `src/lib/site.ts`. */
+/** Opening hours. Renders nothing while they are marked as unconfirmed in `src/lib/site.ts`. */
 export function Hours({ className = "" }: { className?: string }) {
   if (!business.hours.confirmed) return null;
   return (

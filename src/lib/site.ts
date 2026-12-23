@@ -21,11 +21,11 @@ export const business = {
     country: "IN",
   },
   /**
-   * Proposed opening hours, Asia/Kolkata. Nothing on the site or in structured data shows them until the
-   * owner confirms and `confirmed` is set to true. Then use exactly the same hours on Google.
+   * Opening hours, Asia/Kolkata, confirmed by the owner on 24 December 2026. Use exactly the same hours on Google.
+   * With `confirmed` set to false they disappear from every page and from structured data.
    */
   hours: {
-    confirmed: false as boolean,
+    confirmed: true as boolean,
     open: { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: "09:00", closes: "17:00" },
     lines: [
       { days: "Monday to Saturday", time: "9:00 AM to 5:00 PM" },

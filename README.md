@@ -43,8 +43,8 @@ Use only real photographs, with the customer's permission. Reviews follow the sa
 
 ### Opening hours
 
-`business.hours` holds the proposed hours. They stay off the site and out of structured data until `confirmed` is `true`.
-Set it only when the owner has agreed, and use the same hours on Google.
+`business.hours` feeds the footer, the contact card and structured data. If the hours change, edit `open` and `lines` together, and update Google too.
+Set `confirmed` to `false` to hide them everywhere.
 
 ## Quotation requests
 

@@ -54,7 +54,7 @@ Details to enter, all taken from this site:
 - Main category: Electrician. Others, if Google offers them: Plumber, Lighting contractor, Water purification company
 - Address: Ratanpura Sabzi Mandi, NH 36, Mau, Uttar Pradesh 221706
 - Phone: +91 96549 22408. Website: https://mauryatech.shop
-- Hours, once the owner confirms: Monday to Saturday 9:00 AM to 5:00 PM, Sunday closed
+- Hours: Monday to Saturday 9:00 AM to 5:00 PM, Sunday closed
 - Services: home electrical wiring, lighting, plumbing and RO water purifier installation
 - Description: "MAURYA RO & ELECTRICALS installs home wiring, lighting, plumbing and RO water purifiers in Ratanpura and Mau. The shop is owned and run by Ram Bhavan Maurya, with professional experience since 2009, and is a Udyam registered micro enterprise. Send your plan and photos on WhatsApp to ask for a quotation."
 
