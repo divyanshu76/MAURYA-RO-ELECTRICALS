@@ -2,14 +2,15 @@
 
 import { AnimatePresence, domAnimation, LazyMotion, m, useReducedMotion } from "framer-motion";
 import { Phone } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion as settings } from "@/lib/motion";
 import { business, navigation, telHref } from "@/lib/site";
 import { quickMessage, whatsappUrl } from "@/lib/whatsapp";
-import { Brand } from "./brand";
 import { buttonStyles } from "./button";
+import { CallButton } from "./call-button";
 
 interface Marker {
   x: number;
@@ -131,16 +132,22 @@ export function SiteHeader() {
 
         <div
           className={`pointer-events-auto relative mx-auto flex items-center justify-between rounded-full bg-frost text-ink transition-[max-width,padding,box-shadow] duration-700 ease-glide ${
-            scrolled ? "max-w-[70rem] py-1.5 pl-5 pr-1.5 shadow-float" : "max-w-[82rem] py-2.5 pl-6 pr-2.5"
+            scrolled ? "max-w-[70rem] py-1.5 pl-5 pr-2.5 shadow-float" : "max-w-[82rem] py-2 pl-6 pr-3.5"
           }`}
         >
           <Link href="/" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-full">
-            <Brand /> <span className="sr-only">home page</span>
+            <Image
+              src="/images/logo.png"
+              alt={`${business.name}, home page`}
+              width={1449}
+              height={439}
+              loading="eager"
+              sizes="(min-width: 1024px) 190px, 160px"
+              className="h-12 w-auto lg:h-14"
+            />
           </Link>
           <nav aria-label="Main" className="hidden lg:block"><DesktopLinks pathname={pathname} /></nav>
-          <a href={telHref} className={`${buttonStyles.blush} min-h-11! whitespace-nowrap max-lg:hidden! px-5! py-2! text-[0.94rem]! hover:bg-mist!`}>
-            <Phone size={17} aria-hidden /> {business.phone.display}
-          </a>
+          <CallButton />
           <button
             ref={toggle}
             type="button"

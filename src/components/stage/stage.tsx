@@ -57,11 +57,11 @@ const links = "mt-8 flex flex-wrap gap-x-8 gap-y-3 font-ui font-semibold";
 export function Stage() {
   return (
     <StageShell>
-      <section data-beat className="relative flex min-h-svh flex-col justify-end overflow-hidden pt-[56svh] pb-[calc(var(--radius-panel)*0.4+1.25rem)] text-frost lg:min-h-[max(100svh,40rem)] lg:justify-center lg:py-0">
+      <section data-beat className="relative flex min-h-svh flex-col justify-end overflow-hidden pt-[56svh] pb-[calc(var(--radius-panel)*0.4+1.25rem)] text-frost lg:min-h-[max(100svh,40rem)] lg:justify-center lg:pb-14 lg:pt-[var(--header-clear)]">
         <OpeningStill />
         <div className="shell relative">
           <div className="lg:max-w-[52%]">
-            <h1 className="text-hero">
+            <h1 className="text-hero lg:text-[length:min(var(--text-hero),14.5svh)]">
               <span className="rise-line"><span>Wiring and </span></span>
               <span className="rise-line"><span>water, installed </span></span>
               <span className="rise-line"><span>properly.</span></span>

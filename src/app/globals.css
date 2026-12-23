@@ -41,9 +41,17 @@
   --text-lead--line-height: 1.55;
 }
 
+/* Top of the viewport to the bottom of the floating navbar, plus breathing room. */
+:root { --header-clear: 7rem; }
+@media (min-width: 64rem) { :root { --header-clear: 8.5rem; } }
+
 @layer base {
+  /* Scrollbars are hidden everywhere; wheel, touch and keyboard scrolling are untouched. */
+  * { scrollbar-width: none; }
+  *::-webkit-scrollbar { display: none; }
+
   html {
-    scroll-padding-top: 7rem;
+    scroll-padding-top: var(--header-clear);
     -webkit-text-size-adjust: 100%;
     background: var(--color-frost);
   }

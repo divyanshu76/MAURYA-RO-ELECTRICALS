@@ -23,6 +23,7 @@ For the same reason use these scripts, not `npx next ...`.
 | Phone, email, address, Udyam details, map links | `src/lib/site.ts` |
 | Service text and questions | `src/lib/services.ts` |
 | Customer reviews | `src/lib/testimonials.ts` |
+| Navbar logo (transparent PNG) | `public/images/logo.png` |
 | Owner photo | `public/images/ram-bhavan-maurya.webp` |
 | Work and shop photos | `public/photos/` (below) |
 

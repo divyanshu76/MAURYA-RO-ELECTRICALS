@@ -16,15 +16,3 @@ export function BrandMark({ className = "", cut = "var(--color-frost)", draw = f
     </svg>
   );
 }
-
-export function Brand() {
-  return (
-    <span className="flex items-center gap-2.5">
-      <BrandMark className="h-6 w-auto shrink-0 sm:h-7" />
-      <span className="font-ui leading-none">
-        <span className="block text-[1.05rem] font-extrabold tracking-[0.02em]">MAURYA</span>{" "}
-        <span className="mt-1 block whitespace-nowrap text-[0.68rem] font-semibold tracking-[0.02em]">RO &amp; ELECTRICALS</span>
-      </span>
-    </span>
-  );
-}

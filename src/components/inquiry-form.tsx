@@ -5,6 +5,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { serviceNames } from "@/lib/services";
 import { inquiryMessage, validateInquiry, whatsappUrl, type Inquiry, type InquiryErrors } from "@/lib/whatsapp";
 import { buttonStyles } from "./button";
+import { SelectField } from "./select-field";
 
 const options = [...serviceNames, "More than one of these"];
 const order: (keyof Inquiry)[] = ["name", "service", "location", "requirement"];
@@ -21,6 +22,7 @@ export function InquiryForm({ defaultService = "" }: { defaultService?: string }
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [attempted, setAttempted] = useState(false);
   const [sentUrl, setSentUrl] = useState("");
+  const [service, setService] = useState(defaultService);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,7 +33,7 @@ export function InquiryForm({ defaultService = "" }: { defaultService?: string }
     const first = order.find((key) => found[key]);
     if (first) {
       setSentUrl("");
-      event.currentTarget.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      event.currentTarget.querySelector<HTMLElement>(`[data-field="${first}"], [name="${first}"]:not([type="hidden"])`)?.focus();
       return;
     }
     const url = whatsappUrl(inquiryMessage(inquiry));
@@ -39,9 +41,14 @@ export function InquiryForm({ defaultService = "" }: { defaultService?: string }
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
-  function handleChange() {
+  function handleChange(changes?: Partial<Inquiry>) {
     setSentUrl("");
-    if (attempted && form.current) setErrors(validateInquiry(readForm(form.current), options));
+    if (attempted && form.current) setErrors(validateInquiry({ ...readForm(form.current), ...changes }, options));
+  }
+
+  function handleService(value: string) {
+    setService(value);
+    handleChange({ service: value });
   }
 
   const field = (name: keyof Inquiry) => ({
@@ -62,18 +69,23 @@ export function InquiryForm({ defaultService = "" }: { defaultService?: string }
     );
 
   return (
-    <form ref={form} noValidate onSubmit={handleSubmit} onChange={handleChange} className="grid gap-6 rounded-[var(--radius-card)] bg-white p-6 shadow-card sm:grid-cols-2 sm:p-10">
+    <form ref={form} noValidate onSubmit={handleSubmit} onChange={() => handleChange()} className="grid gap-6 rounded-[var(--radius-card)] bg-white p-6 shadow-card sm:grid-cols-2 sm:p-10">
       <div>
         {label("name", "Your name")}
         <input {...field("name")} type="text" autoComplete="name" maxLength={80} />
         {error("name")}
       </div>
       <div>
-        {label("service", "Required installation")}
-        <select {...field("service")} defaultValue={defaultService}>
-          <option value="" disabled>Choose an installation</option>
-          {options.map((option) => <option key={option}>{option}</option>)}
-        </select>
+        <SelectField
+          id={`${id}-service`}
+          name="service"
+          label="Required installation"
+          placeholder="Choose an installation"
+          options={options}
+          value={service}
+          onChange={handleService}
+          errorId={errors.service && `${id}-service-error`}
+        />
         {error("service")}
       </div>
       <div className="sm:col-span-2">
