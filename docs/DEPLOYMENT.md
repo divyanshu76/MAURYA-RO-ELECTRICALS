@@ -40,15 +40,11 @@ Static-only hosting does not work without changes, because images are optimised 
 
 ## 4. Google Business Profile and the map
 
-The map currently shows the town of Ratanpura, because Google does not recognise the full shop address.
-Once the profile is verified, copy its links into `business.maps` in `src/lib/site.ts`:
-
-- `placeUrl`: Share > Copy link
-- `embedUrl`: Share > Embed a map, then the address inside `src="..."`
+The profile is verified. The map and the "Open in Google Maps" links use it through `business.maps` in `src/lib/site.ts`.
 
 Keep the name, address, phone number and opening hours identical on Google and on this site.
 
-Details to enter, all taken from this site:
+Details on the profile, all taken from this site:
 
 - Name: MAURYA RO & ELECTRICALS
 - Main category: Electrician. Others, if Google offers them: Plumber, Lighting contractor, Water purification company
@@ -58,7 +54,7 @@ Details to enter, all taken from this site:
 - Services: home electrical wiring, lighting, plumbing and RO water purifier installation
 - Description: "MAURYA RO & ELECTRICALS installs home wiring, lighting, plumbing and RO water purifiers in Ratanpura and Mau. The shop is owned and run by Ram Bhavan Maurya, with professional experience since 2009, and is a Udyam registered micro enterprise. Send your plan and photos on WhatsApp to ask for a quotation."
 
-Search Google Maps for the shop first and claim a listing if one exists. Google decides how the business is verified.
+Do not create a second profile for the shop.
 
 ## 5. Check after going live
 

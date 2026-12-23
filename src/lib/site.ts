@@ -41,13 +41,9 @@ export const business = {
     verifyUrl: "https://udyamregistration.gov.in/Udyam_Verify.aspx",
   },
   maps: {
-    /**
-     * Paste the Google Business Profile links here once the listing exists:
-     * placeUrl = Share > Copy link, embedUrl = Share > Embed a map > the src value.
-     * Until then the map shows the town of Ratanpura, so no pin is invented.
-     */
-    placeUrl: "",
-    embedUrl: "",
+    /** The verified Google Business Profile. The number is its public Maps id, which survives edits to the listing. */
+    placeUrl: "https://www.google.com/maps?cid=4827083866675807996",
+    embedUrl: "https://www.google.com/maps?cid=4827083866675807996&output=embed",
   },
 } as const;
 
