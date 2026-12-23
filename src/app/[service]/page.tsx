@@ -7,11 +7,13 @@ import { InstallationDiagram } from "@/components/diagrams";
 import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
 import { Panel } from "@/components/panel";
+import { Questions } from "@/components/questions";
 import { ServiceCards } from "@/components/service-cards";
-import { Tilt } from "@/components/tilt";
+import type { SetName } from "@/components/stage/film";
+import { InstallationPlayer } from "@/components/stage/player";
 import { WorkGallery } from "@/components/work-gallery";
 import { getPhotos, type PhotoCategory } from "@/lib/photos";
-import { breadcrumbSchema, pageMetadata, serviceSchema } from "@/lib/seo";
+import { breadcrumbSchema, faqSchema, pageMetadata, serviceSchema } from "@/lib/seo";
 import { getService, services, type ServiceSlug } from "@/lib/services";
 
 interface PageProps {
@@ -20,6 +22,13 @@ interface PageProps {
 
 const photoFolders: Record<ServiceSlug, PhotoCategory> = {
   "electrical-installation": "electrical",
+  "lighting-installation": "lighting",
+  "plumbing-installation": "plumbing",
+  "ro-installation": "ro",
+};
+
+const sets: Record<ServiceSlug, SetName> = {
+  "electrical-installation": "wiring",
   "lighting-installation": "lighting",
   "plumbing-installation": "plumbing",
   "ro-installation": "ro",
@@ -43,19 +52,20 @@ export default async function ServicePage({ params }: PageProps) {
   return (
     <>
       <JsonLd data={serviceSchema(service)} />
+      <JsonLd data={faqSchema(service.questions)} />
       <JsonLd data={breadcrumbSchema(service.name, `/${service.slug}`)} />
 
       <PageHero
         tone={service.tone}
         lines={[service.heading.replace(/ in Mau$/, ""), "in Mau"]}
         aside={
-          <Tilt max={8}>
+          <InstallationPlayer set={sets[service.slug]}>
             <Image
-              src={service.image.src} alt={service.image.alt} width={1000} height={service.image.height} preload
+              src={service.image.src} alt={service.image.alt} fill preload
               sizes="(min-width: 1024px) 40vw, 90vw"
-              className="h-[42svh] w-full object-contain lg:h-auto"
+              className="object-cover"
             />
-          </Tilt>
+          </InstallationPlayer>
         }
       >
         <p className="mb-9 mt-7 max-w-[46ch] text-lead">{service.intro}</p>
@@ -108,17 +118,7 @@ export default async function ServicePage({ params }: PageProps) {
       <Panel tone="frost">
         <div className="grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-20">
           <h2 data-reveal="title" className="text-section">Questions people ask</h2>
-          <div data-reveal="list">
-            {service.questions.map(({ q, a }) => (
-              <details key={q} name="questions" className="group border-t border-slate/35 last:border-b">
-                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-5 font-ui text-lg font-semibold [&::-webkit-details-marker]:hidden">
-                  {q}
-                  <span aria-hidden className="relative size-10 shrink-0 rounded-full bg-dew transition-transform duration-500 ease-glide before:absolute before:left-3 before:right-3 before:top-[19px] before:h-0.5 before:rounded before:bg-ink after:absolute after:bottom-3 after:left-[19px] after:top-3 after:w-0.5 after:rounded after:bg-ink group-open:rotate-45 group-open:bg-blush" />
-                </summary>
-                <p className="max-w-[58ch] pb-7 text-lead">{a}</p>
-              </details>
-            ))}
-          </div>
+          <Questions items={service.questions} />
         </div>
       </Panel>
 

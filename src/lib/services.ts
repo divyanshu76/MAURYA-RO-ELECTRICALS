@@ -4,11 +4,16 @@ export type ServiceSlug =
   | "plumbing-installation"
   | "ro-installation";
 
+export interface Question {
+  q: string;
+  a: string;
+}
+
 export interface Service {
   slug: ServiceSlug;
   name: string;
   short: string;
-  image: { src: string; height: number; alt: string };
+  image: { src: string; alt: string };
   /** Panel colour for this service, used on its card and at the top of its page. */
   tone: "slate" | "stone" | "dew" | "mist";
   summary: string;
@@ -21,7 +26,7 @@ export interface Service {
   whenHeading: string;
   when: string[];
   send: string[];
-  questions: { q: string; a: string }[];
+  questions: Question[];
   diagram?: { kind: "electrical" | "water"; heading: string; caption: string };
 }
 
@@ -31,7 +36,7 @@ export const services: Service[] = [
     slug: "electrical-installation",
     name: "Home electrical wiring installation",
     short: "Wiring",
-    image: { src: "/images/still-wiring.webp", height: 1000, alt: "Render of stranded copper wire looping into a three-pin connector" },
+    image: { src: "/images/still-wiring.webp", alt: "3D render of a junction box feeding an MCB board and a switchboard through conduit" },
     tone: "slate",
     summary: "New circuits, switchboards and MCBs, planned around what you will run on them.",
     heading: "Home wiring installation in Mau",
@@ -56,6 +61,7 @@ export const services: Service[] = [
     ],
     send: ["Number of rooms", "Appliances you plan to run", "A photo of the meter and board", "Your village or landmark"],
     questions: [
+      { q: "What is included in home wiring installation?", a: "Conduit, cable, switchboards, sockets, an MCB board and the earthing connection, followed by a test of every point. The exact list depends on your rooms and the appliances you plan to run." },
       { q: "When should I call during construction?", a: "Before plastering. Conduit and boxes for concealed wiring go into the wall first, and moving them later means breaking finished plaster." },
       { q: "Can new points be added to an older house?", a: "Usually, yes. The present cable and board are checked first to see whether they can carry the extra load." },
       { q: "Who buys the material?", a: "Discuss this when you enquire. You can ask for a material list before work starts." },
@@ -70,7 +76,7 @@ export const services: Service[] = [
     slug: "lighting-installation",
     name: "Lighting installation",
     short: "Lighting",
-    image: { src: "/images/still-lighting.webp", height: 760, alt: "Render of a glowing pendant bulb with a copper cap" },
+    image: { src: "/images/still-lighting.webp", alt: "3D render of a lit LED filament bulb hanging beside a wall switch" },
     tone: "stone",
     summary: "Ceiling lights, LED panels and outdoor lights, placed where the room needs them.",
     heading: "Lighting installation in Mau",
@@ -94,6 +100,7 @@ export const services: Service[] = [
     ],
     send: ["Room size and ceiling height", "Photo or model of the lights", "Whether a wired point already exists", "Your village or landmark"],
     questions: [
+      { q: "What does lighting installation include?", a: "Fixing the light to the ceiling or wall, connecting it to a switch, and testing it. If there is no wired point yet, a new one can be added." },
       { q: "Should I buy the lights first?", a: "You can, but share the room size and a photo of the ceiling before you buy. It helps you choose the right number and type." },
       { q: "Can a light go where there is no point?", a: "Yes, with new wiring to that position. It can be concealed if the wall is open, or run neatly on the surface if not." },
       { q: "Can any light be used outside?", a: "No. Use a fitting rated for outdoor use, so rain and dust stay out of it." },
@@ -103,7 +110,7 @@ export const services: Service[] = [
     slug: "plumbing-installation",
     name: "Plumbing installation",
     short: "Plumbing",
-    image: { src: "/images/still-plumbing.webp", height: 1000, alt: "Render of a copper water pipe with elbows, a valve and a tap" },
+    image: { src: "/images/still-plumbing.webp", alt: "3D render of a PVC water line with a tee, shut-off valve and tap over a basin" },
     tone: "dew",
     summary: "Water lines, valves and taps for kitchens and bathrooms, tested before they are covered.",
     heading: "Plumbing installation in Mau",
@@ -127,6 +134,7 @@ export const services: Service[] = [
     ],
     send: ["Which room, and what needs water", "Where the tank or main line is", "Photos of the wall and floor", "Your village or landmark"],
     questions: [
+      { q: "What does plumbing installation include?", a: "Water supply lines, shut-off valves, taps, and the inlet and outlet connections for sinks, basins and purifiers. Joints are tested before they are covered." },
       { q: "When should pipes go in?", a: "Before tiles and plaster. That leaves the shortest route open and lets every joint be tested in view." },
       { q: "Why fit a separate valve?", a: "It lets you shut off one fitting without stopping water to the whole house." },
       { q: "Can plumbing and wiring be planned together?", a: "Yes, and it helps. A geyser or purifier needs a water line and a power point near each other, but safely apart." },
@@ -136,7 +144,7 @@ export const services: Service[] = [
     slug: "ro-installation",
     name: "RO water purifier installation",
     short: "RO purifier",
-    image: { src: "/images/still-ro.webp", height: 1000, alt: "Render of three clear water filter housings joined by pipes" },
+    image: { src: "/images/still-ro.webp", alt: "3D render of a wall-mounted RO purifier showing its filters, booster pump, membrane housing and tank" },
     tone: "mist",
     summary: "Mounting, inlet, drain and power, followed by a flush and a leak check.",
     heading: "RO purifier installation in Mau",
@@ -161,6 +169,7 @@ export const services: Service[] = [
     ],
     send: ["Brand and model of the purifier", "Photo of the wall where it should go", "Water source: tap, borewell or tank", "Your village or landmark"],
     questions: [
+      { q: "How does RO purifier installation work?", a: "The purifier is fixed level on the wall, then connected to a water inlet with a valve, a drain line and a power socket. The first water is flushed through and every joint is checked for leaks." },
       { q: "Do I need a power point near the purifier?", a: "Yes, for an electric RO. If there is no socket close by, ask for one to be added at the same time." },
       { q: "Can the reject water be used?", a: "Often it is used for mopping or cleaning. It has more dissolved salts than your tap water, so do not drink it." },
       { q: "Does every home need an RO?", a: "No. RO is meant for water with high dissolved salts. Have your water tested (TDS) before deciding." },
@@ -171,6 +180,14 @@ export const services: Service[] = [
       caption: "Water passes the sediment and carbon filters, then the RO membrane, before it reaches the tank.",
     },
   },
+];
+
+/** Who, where and how to ask. Shown on the home page; what each job includes is answered on its own page. */
+export const localQuestions: Question[] = [
+  { q: "Who provides electrical wiring installation in Mau?", a: "MAURYA RO & ELECTRICALS, run by Ram Bhavan Maurya from Ratanpura Sabzi Mandi on NH 36, installs home wiring in Mau: new circuits, switchboards, sockets, MCB boards and earthing connections." },
+  { q: "Where can I get lighting installation in Mau?", a: "From the same shop in Ratanpura. It fits ceiling lights, LED panels and outdoor lights, and adds new points and switches where you need them." },
+  { q: "Who provides plumbing installation in Ratanpura?", a: "MAURYA RO & ELECTRICALS installs water lines, taps, valves, and kitchen and bathroom connections in Ratanpura and Mau." },
+  { q: "Where can I get an RO water purifier installed in Mau?", a: "Call or WhatsApp +91 96549 22408. Send the brand and model with a photo of the wall. Mounting, water inlet, drain and power point are planned together." },
 ];
 
 export const serviceNames = services.map((s) => s.name);

@@ -1,26 +1,21 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { REDUCED } from "@/lib/motion";
 import { canRender3D, pickQuality, type Quality } from "./quality";
+import { SceneBoundary } from "./scene-boundary";
 
 const StageScene = dynamic(() => import("./scene"), { ssr: false });
 
-/** If WebGL fails for any reason, render nothing: the still images stay visible. */
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  override render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
-
-/** Hosts the page's one 3D canvas behind its beats. `data-live` tells the markup to hide its stills. */
+/**
+ * Hosts the home page's 3D canvas behind its chapters. `data-live` hides the stills;
+ * `data-flat` shortens the chapters when a device cannot show the film.
+ */
 export function StageShell({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
+  const drive = useMemo(() => ({ kind: "scroll", stage: root }) as const, []);
+  const [flat, setFlat] = useState(false);
   const [quality, setQuality] = useState<Quality | null>(null);
   const [ready, setReady] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -29,7 +24,11 @@ export function StageShell({ children }: { children: ReactNode }) {
     const element = root.current;
     const reduced = window.matchMedia(REDUCED);
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (!element || reduced.matches || connection?.saveData) return;
+    if (!element || reduced.matches) return;
+    if (connection?.saveData || typeof WebGL2RenderingContext === "undefined") {
+      element.dataset.flat = "true";
+      return;
+    }
 
     let begun = false;
     let timer = 0;
@@ -37,6 +36,7 @@ export function StageShell({ children }: { children: ReactNode }) {
       if (begun) return;
       begun = true;
       if (canRender3D()) setQuality(pickQuality());
+      else setFlat(true);
     };
     // The still matches the opening shot, so the scene can wait for the first sign of interest
     // (or a few idle seconds) and leave the page responsive while it loads.
@@ -67,12 +67,12 @@ export function StageShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={root} data-stage data-live={ready || undefined} className="group/stage relative bg-slate">
+    <div ref={root} data-stage data-live={ready || undefined} data-flat={flat || undefined} className="group/stage relative bg-slate">
       <div className="pointer-events-none absolute inset-0 z-[1] opacity-0 transition-opacity duration-700 group-data-[live]/stage:opacity-100">
         <div className="sticky top-0 h-svh overflow-hidden">
           {quality && (
             <SceneBoundary>
-              <StageScene stage={root} quality={quality} running={visible} onReady={() => setReady(true)} />
+              <StageScene drive={drive} quality={quality} running={visible} onReady={() => setReady(true)} />
             </SceneBoundary>
           )}
         </div>

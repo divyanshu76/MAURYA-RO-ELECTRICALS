@@ -28,16 +28,16 @@ export function ServiceCards({ exclude }: { exclude?: string }) {
                   wide ? "lg:min-h-[27rem] lg:flex-row-reverse lg:items-end" : "lg:min-h-[27rem]"
                 }`}
               >
-                <span className={`relative block h-64 shrink-0 ${wide ? "lg:h-full lg:w-[54%]" : even ? "" : "lg:h-72"}`}>
+                <span className={`relative block h-64 shrink-0 overflow-hidden ${wide ? "lg:h-full lg:w-[52%]" : even ? "" : "lg:h-72"}`}>
                   <Image
                     src={service.image.src}
                     alt={service.image.alt}
                     fill
                     sizes="(min-width: 1024px) 32vw, 90vw"
-                    className="object-contain p-5 transition-transform duration-[900ms] ease-glide [transform:translateZ(40px)] group-hover:scale-[1.07] group-hover:-rotate-2"
+                    className="object-cover transition-transform duration-[900ms] ease-glide group-hover:scale-[1.05]"
                   />
                 </span>
-                <span className="mt-auto block p-7 pt-2 sm:p-9 sm:pt-2 lg:flex-1">
+                <span className="mt-auto block p-7 sm:p-9 lg:flex-1">
                   <span className="block text-balance font-display text-card">{service.name}</span>
                   <span className="mt-3 block max-w-[40ch]">{service.summary}</span>
                   <span className="mt-6 inline-block font-ui font-semibold">

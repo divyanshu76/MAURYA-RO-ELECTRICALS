@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Room for copy and 3D side by side: large screens, and phones held sideways. Matches `wide` in stage/scene.tsx. */
+@custom-variant wide {
+  @media (min-width: 64rem), (min-width: 35rem) and (min-aspect-ratio: 13/10) {
+    @slot;
+  }
+}
+
 /* Palette sampled from the supplied reference. deep and ink are darker steps of the same slate hue. */
 @theme {
   --color-slate: #5d6b6b;
@@ -142,4 +149,39 @@
   from { transform: scale(0.12); opacity: 0; }
   20% { opacity: 0.8; }
   to { transform: scale(1); opacity: 0; }
+}
+
+/* The lines beside each 3D chapter. The film sets data-step; without it every line is simply shown. */
+.film-steps { display: grid; gap: 0.55rem; font-family: var(--font-ui); font-weight: 600; }
+.film-steps li { position: relative; padding-left: 1.6rem; line-height: 1.4; transition: color 0.5s, opacity 0.4s; }
+.film-steps li::before {
+  content: ""; position: absolute; left: 0; top: 0.42em; width: 0.6rem; height: 0.6rem; border-radius: 1rem;
+  background: var(--color-slate); transition: background-color 0.5s, transform 0.6s var(--ease-glide);
+}
+[data-live] .film-steps { color: #a9bcbd; }
+[data-live] .film-steps-light { color: var(--color-slate); }
+[data-live] [data-step="0"] .film-steps li:nth-child(1),
+[data-live] [data-step="1"] .film-steps li:nth-child(2),
+[data-live] [data-step="2"] .film-steps li:nth-child(3),
+[data-live] [data-step="3"] .film-steps li:nth-child(4),
+[data-live] [data-step="4"] .film-steps li:nth-child(5) { color: var(--color-frost); --step: 1; }
+[data-live] [data-step="0"] .film-steps-light li:nth-child(1),
+[data-live] [data-step="1"] .film-steps-light li:nth-child(2),
+[data-live] [data-step="2"] .film-steps-light li:nth-child(3),
+[data-live] [data-step="3"] .film-steps-light li:nth-child(4),
+[data-live] [data-step="4"] .film-steps-light li:nth-child(5) { color: var(--color-ink); }
+[data-live] .film-steps li::before { transform: scale(0.6); }
+[data-live] [data-step="0"] .film-steps li:nth-child(1)::before,
+[data-live] [data-step="1"] .film-steps li:nth-child(2)::before,
+[data-live] [data-step="2"] .film-steps li:nth-child(3)::before,
+[data-live] [data-step="3"] .film-steps li:nth-child(4)::before,
+[data-live] [data-step="4"] .film-steps li:nth-child(5)::before { background: #e3a9a7; transform: scale(1); }
+@media (max-width: 63.99rem) {
+  /* On small screens the lines share one place, so the card leaves room for the scene. */
+  [data-live] .film-steps li { grid-area: 1 / 1; opacity: 0; }
+  [data-live] [data-step="0"] .film-steps li:nth-child(1),
+  [data-live] [data-step="1"] .film-steps li:nth-child(2),
+  [data-live] [data-step="2"] .film-steps li:nth-child(3),
+  [data-live] [data-step="3"] .film-steps li:nth-child(4),
+  [data-live] [data-step="4"] .film-steps li:nth-child(5) { opacity: 1; }
 }

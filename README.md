@@ -51,12 +51,17 @@ The old addresses `/electrical-repair` and `/ro-repair-servicing` redirect to th
 
 ## The 3D story
 
-One canvas (`src/components/stage/`) sits behind the first five screens of the home page. Each `data-beat` block is a camera stop, listed in `shots` in `scene.tsx`.
+One canvas (`src/components/stage/`) sits behind the opening and the four service chapters of the home page. The camera moves along one long wall, so the scenes join up as a single film.
 
-- It starts on the first mouse move, touch or scroll, or after 3.5 seconds. Until then a matching still image is shown. Phones get lighter geometry and materials.
-- It lowers its resolution if frames drop, and stops when out of view.
-- Reduced motion, data saver, or no graphics acceleration: still images are shown instead.
-- The stills are `stage-*.webp` and `still-*.webp` in `public/images/`. To render the `still-*` files again, copy `tools/render-lab/page.tsx` to `src/app/render-lab/page.tsx`, open `/render-lab?still=wiring` (or `lighting`, `plumbing`, `ro`) and save the canvas. Delete the copied folder before you deploy.
+- `film.ts` holds the camera shots, the position of each set and the lighting changes. Film position 0 is the opening; each service then has one unit of travel and one unit pinned in place.
+- `sets/` holds one file per scene. Each builds its parts once and moves them from a progress value (0 to 1). `kit.ts` has the shared shapes and `materials.ts` the shared materials.
+- `world.ts` owns the lights, walls and clean-up. `scene.tsx` turns scroll into film position and draws.
+- Text steps beside a scene are in `stage.tsx`, with the position at which each one lights up.
+- Each service page can play its own scene. That 3D code is only downloaded when the visitor presses the button.
+- On the home page the film starts on the first mouse move, touch or scroll, or after 3.5 seconds. Until then a matching still image is shown.
+- `quality.ts` picks one of three detail levels. The resolution also drops if frames are slow, and drawing stops when out of view.
+- Reduced motion, data saver, or no graphics acceleration: still images are shown and the chapters are shorter.
+- The stills are `stage-*.webp` and `still-*.webp` in `public/images/`. To render the `still-*` files again, copy `tools/render-lab/page.tsx` to `src/app/render-lab/page.tsx`, open `/render-lab?still=wiring` (or `lighting`, `plumbing`, `ro`) in a 1000 by 1000 window and take a screenshot. Delete the copied folder before you deploy.
 
 Lenis is not installed: native scrolling is lighter on phones and safer for keyboard and screen reader users.
 

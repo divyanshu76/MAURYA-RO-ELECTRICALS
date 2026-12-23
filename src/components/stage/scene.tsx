@@ -1,141 +1,208 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
-import { BOARD_POSITION, connectorPosition, createStudioEnvironment, DROPLET_HOME, WATER_LEVEL } from "./geometry";
-import { createBackdropMaterial, createStageUniforms, type StageUniforms } from "./materials";
-import { Droplet, ElectricalSet, FilterSet, WaterSurface, Wire } from "./objects";
+import { cameraAt, CHAPTERS, type CameraFrame, type SetName } from "./film";
 import type { Quality } from "./quality";
-import { useDisposable } from "./use-disposable";
+import { World } from "./world";
 
-interface Shot {
-  target: THREE.Vector3;
-  radius: number;
-  azimuth: number;
-  elevation: number;
+/** What moves the film: the page's scroll position, or a player that runs one chapter. */
+export type Drive =
+  | { kind: "scroll"; stage: RefObject<HTMLElement | null> }
+  | { kind: "play"; set: SetName; position: RefObject<number> };
+
+interface Stop {
+  element: HTMLElement;
+  top: number;
+  /** Scroll distance for which the chapter stays pinned. */
+  length: number;
+  marks: number[];
 }
-const shot = (x: number, y: number, z: number, radius: number, azimuth: number, elevation: number): Shot => ({
-  target: new THREE.Vector3(x, y, z), radius, azimuth, elevation,
-});
 
-/** One camera position per beat: composition, connector, switchboard and lamp, droplet, filters. */
-const shots: Shot[] = [
-  shot(2.3, 0.05, 0.2, 2.45, 0.02, 0.07),
-  shot(connectorPosition.x - 0.35, connectorPosition.y + 0.15, 0.3, 1.45, -0.42, 0.16),
-  shot(BOARD_POSITION.x - 0.78, BOARD_POSITION.y + 0.3, -2.7, 2.4, 0.22, 0.04),
-  shot(DROPLET_HOME.x, WATER_LEVEL + 0.95, 0.6, 1.4, -0.12, 0.2),
-  shot(DROPLET_HOME.x - 0.1, WATER_LEVEL + 0.95, -0.3, 1.95, 0.24, 0.13),
-];
+const measureStops = (stage: HTMLElement): Stop[] =>
+  [...stage.querySelectorAll<HTMLElement>("[data-chapter]")].map((element) => {
+    const rect = element.getBoundingClientRect();
+    return {
+      element,
+      top: rect.top + window.scrollY,
+      length: Math.max(rect.height - window.innerHeight, 1),
+      marks: (element.dataset.chapter ?? "").split(",").map(Number),
+    };
+  });
 
-export function Studio() {
+/** Turns scroll into a film position: travel up to each chapter, then work through it while it is pinned. */
+function filmAt(stops: Stop[], y: number): number {
+  let film = 0;
+  let from = 0;
+  for (const { top, length } of stops) {
+    film += THREE.MathUtils.clamp((y - from) / Math.max(top - from, 1), 0, 1) + THREE.MathUtils.clamp((y - top) / length, 0, 1);
+    from = top + length;
+  }
+  return film;
+}
+
+/** Lights the matching line of text beside the scene. Writes only when the step changes. */
+function markSteps(stops: Stop[], film: number) {
+  stops.forEach(({ element, marks }, i) => {
+    const chapter = film - (i * 2 + 1);
+    let step = 0;
+    marks.forEach((mark, index) => { if (chapter >= mark) step = index; });
+    if (element.dataset.step !== String(step)) element.dataset.step = String(step);
+  });
+}
+
+function Film({ drive, quality, running, onReady }: StageSceneProps) {
   const get = useThree((state) => state.get);
-  useLayoutEffect(() => {
-    const { gl, scene } = get();
-    // Reading shader logs forces each compile to finish on the main thread, so only do it in development.
-    gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
-    const target = createStudioEnvironment(gl);
-    scene.environment = target.texture;
-    gl.transmissionResolutionScale = 0.6;
-    return () => {
-      scene.environment = null;
-      target.dispose();
-    };
-  }, [get]);
-  return (
-    <>
-      <directionalLight position={[-4, 7, 6]} intensity={1.1} color="#fff4ea" />
-      <directionalLight position={[6, 2, 3]} intensity={0.45} color="#d5e5e5" />
-    </>
-  );
-}
-
-interface RigProps {
-  stage: RefObject<HTMLElement | null>;
-  onProgress: (value: number) => void;
-  uniforms: StageUniforms;
-}
-
-/** Reads scroll position each frame and turns it into camera movement, so 3D and page never drift apart. */
-function Rig({ stage, onProgress, uniforms }: RigProps) {
-  const size = useThree((state) => state.size);
-  const beats = useRef<number[]>([]);
+  const world = useRef<World | null>(null);
+  const stops = useRef<Stop[]>([]);
+  const film = useRef<number | null>(null);
   const intro = useRef(1);
-  const eased = useRef<number | null>(null);
-  const shared = useRef(uniforms);
-  const scratch = useMemo(() => ({ target: new THREE.Vector3(), offset: new THREE.Vector3() }), []);
+  const clock = useRef(0);
+  const compiled = useRef(false);
+  const announced = useRef(false);
+  const active = useRef(0);
+  const frame = useRef<CameraFrame>({ target: new THREE.Vector3(), radius: 1, azimuth: 0, elevation: 0 });
+  const sample = useRef({ time: 0, frames: 0, dpr: 0 });
 
-  useLayoutEffect(() => {
-    const element = stage.current;
-    if (!element) return;
-    const measure = () => {
-      const top = window.scrollY;
-      beats.current = [...element.querySelectorAll<HTMLElement>("[data-beat]")].map((beat) => beat.getBoundingClientRect().top + top);
+  // Build the rooms one after another, then compile every shader in the background before drawing.
+  useEffect(() => {
+    const { gl, scene, camera } = get();
+    const built = new World(gl, scene, quality, drive.kind === "play" ? drive.set : undefined);
+    world.current = built;
+    const steps = built.steps();
+    let timer = 0;
+    let alive = true;
+    const finish = () => {
+      if (!alive || compiled.current) return;
+      compiled.current = true;
+      active.current = performance.now();
+      get().invalidate();
     };
+    const next = () => {
+      const step = steps.shift();
+      if (step) {
+        step();
+        timer = window.setTimeout(next, 30);
+        return;
+      }
+      // If a driver never reports back, draw anyway: slower to appear, but never stuck.
+      timer = window.setTimeout(finish, 4000);
+      gl.compileAsync(scene, camera).then(finish, finish);
+    };
+    timer = window.setTimeout(next, 0);
+    return () => {
+      alive = false;
+      compiled.current = false;
+      window.clearTimeout(timer);
+      world.current = null;
+      built.dispose();
+    };
+  }, [get, quality, drive]);
+
+  useEffect(() => {
+    if (drive.kind !== "scroll" || !drive.stage.current) return;
+    const element = drive.stage.current;
+    const measure = () => { stops.current = measureStops(element); };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
-    return () => observer.disconnect();
-  }, [stage]);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [drive]);
 
-  useFrame(({ camera }, delta) => {
-    const tops = beats.current;
-    if (tops.length < 2) return;
-    const y = window.scrollY;
-    let goal = 0;
-    for (let i = 0; i < tops.length - 1; i++) {
-      goal += THREE.MathUtils.clamp((y - tops[i]!) / (tops[i + 1]! - tops[i]!), 0, 1);
-    }
+  // Full frame rate while something moves, half for idle water, and nothing at all after a long rest.
+  useEffect(() => {
+    if (!running) return;
+    let id = 0;
+    let tick = 0;
+    let y = window.scrollY;
+    const wake = () => { active.current = performance.now(); };
+    const loop = (now: number) => {
+      id = requestAnimationFrame(loop);
+      if (window.scrollY !== y) {
+        y = window.scrollY;
+        active.current = now;
+      }
+      if (!compiled.current) return;
+      const idle = (now - active.current) / 1000;
+      tick += 1;
+      if (idle < 1.2 || !announced.current || (idle < quality.restAfter && tick % 2 === 0)) get().invalidate();
+    };
+    id = requestAnimationFrame(loop);
+    window.addEventListener("resize", wake);
+    window.addEventListener("pointerdown", wake, { passive: true });
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("resize", wake);
+      window.removeEventListener("pointerdown", wake);
+    };
+  }, [running, quality, get]);
+
+  useFrame(({ camera, size, setDpr }, delta) => {
+    const scenery = world.current;
+    if (!scenery || !compiled.current) return;
     const step = Math.min(delta, 0.05);
-    const p = eased.current === null ? goal : THREE.MathUtils.damp(eased.current, goal, 5.5, step);
-    eased.current = p;
-    onProgress(p);
-    intro.current = THREE.MathUtils.damp(intro.current, 0, 1.7, step);
+    clock.current += step;
+    const { damp, degToRad, lerp } = THREE.MathUtils;
 
-    // The light chapters begin exactly where their section sits on screen.
-    shared.current.uEdge.value = 1 - (2 * (tops[3]! - y)) / size.height;
+    let position: number;
+    if (drive.kind === "play") position = CHAPTERS[drive.set] + drive.position.current;
+    else {
+      const goal = filmAt(stops.current, window.scrollY);
+      position = film.current === null ? goal : damp(film.current, goal, 5.5, step);
+      if (Math.abs(position - goal) < 0.0004) position = goal;
+      markSteps(stops.current, position);
+    }
+    film.current = position;
+    if (scenery.update(position, clock.current)) active.current = performance.now();
 
-    const index = Math.min(Math.floor(p), shots.length - 2);
-    const mix = THREE.MathUtils.smootherstep(p - index, 0, 1);
-    const a = shots[index]!;
-    const b = shots[index + 1]!;
-    const lerp = THREE.MathUtils.lerp;
-    const radius = lerp(a.radius, b.radius, mix);
-    const azimuth = lerp(a.azimuth, b.azimuth, mix) + intro.current * 0.35;
-    const elevation = lerp(a.elevation, b.elevation, mix) + intro.current * 0.1;
-    scratch.target.lerpVectors(a.target, b.target, mix);
+    if (drive.kind === "scroll" && announced.current) intro.current = damp(intro.current, 0, 1.7, step);
+    if (drive.kind === "play") intro.current = 0;
 
     // Fit the subject into the space the copy leaves free: right half on wide screens, upper half on tall ones.
+    const view = cameraAt(position, frame.current);
     const perspective = camera as THREE.PerspectiveCamera;
-    const wide = size.width >= 1024;
-    const room = wide ? Math.min(size.height * 0.88, size.width * 0.54) : Math.min(size.height * 0.45, size.width * 1.02);
-    const distance = (radius * size.height) / (room * Math.tan(THREE.MathUtils.degToRad(perspective.fov / 2))) + intro.current * 1.2;
-    scratch.offset.set(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), Math.cos(azimuth) * Math.cos(elevation));
-    camera.position.copy(scratch.target).addScaledVector(scratch.offset, distance);
-    camera.lookAt(scratch.target);
-    const shiftX = wide ? -size.width * 0.235 : 0;
-    const shiftY = wide ? -size.height * 0.03 : size.height * 0.185;
+    const solo = drive.kind === "play";
+    const wide = size.width >= 1024 || (size.width >= 560 && size.width / size.height >= 1.3);
+    const room = solo
+      ? Math.min(size.height, size.width) * 0.94
+      : wide ? Math.min(size.height * 0.88, size.width * 0.54) : Math.min(size.height * 0.44, size.width * 1.02);
+    const azimuth = view.azimuth + intro.current * 0.3;
+    const elevation = view.elevation + intro.current * 0.09;
+    const distance = (view.radius * size.height) / (room * Math.tan(degToRad(perspective.fov / 2))) + intro.current * 1.2;
+    camera.position.set(
+      view.target.x + Math.sin(azimuth) * Math.cos(elevation) * distance,
+      view.target.y + Math.sin(elevation) * distance,
+      view.target.z + Math.cos(azimuth) * Math.cos(elevation) * distance,
+    );
+    camera.lookAt(view.target);
+    const shiftX = wide && !solo ? -size.width * 0.235 : 0;
+    const shiftY = solo ? 0 : wide ? -size.height * 0.03 : size.height * 0.185;
     perspective.setViewOffset(size.width, size.height, shiftX, shiftY, size.width, size.height);
-    shared.current.uReach.value = wide ? 4.6 : lerp(2.5, 4.6, THREE.MathUtils.smoothstep(p, 2, 3));
-    shared.current.uAspect.value = size.width / size.height;
-    shared.current.uFocus.value.set((-2 * shiftX) / size.width, (2 * shiftY) / size.height);
-  });
-  return null;
-}
+    const { uniforms } = scenery;
+    uniforms.uReach.value = wide ? 4.6 : lerp(2.5, 3.4, Math.min(position, 1));
+    uniforms.uAspect.value = size.width / size.height;
+    uniforms.uFocus.value.set((-2 * shiftX) / size.width, (2 * shiftY) / size.height);
+    uniforms.uCentre.value.copy(view.target);
 
-/** Drops the pixel ratio if a device cannot hold a smooth frame rate. */
-function Governor({ maxDpr }: { maxDpr: number }) {
-  const setDpr = useThree((state) => state.setDpr);
-  const sample = useRef({ time: 0, frames: 0, dpr: 0 });
-  useFrame((_, delta) => {
+    if (scenery.warm && !announced.current) {
+      announced.current = true;
+      onReady();
+    }
+
+    // Lower the pixel ratio if this device cannot hold a smooth rate while things move.
     const s = sample.current;
-    if (delta > 0.25) return; // returning from a hidden tab
-    if (s.dpr === 0) s.dpr = Math.min(window.devicePixelRatio, maxDpr);
+    if (!announced.current || delta > 0.25 || performance.now() - active.current > 600) return;
+    if (s.dpr === 0) s.dpr = Math.min(window.devicePixelRatio, quality.maxDpr);
     s.time += delta;
     s.frames += 1;
-    if (s.time < 1.5) return;
-    if (s.frames / s.time < 45 && s.dpr > 0.8) {
-      s.dpr = Math.max(0.8, s.dpr * 0.8);
+    if (s.time < 1.2) return;
+    if (s.frames / s.time < 46 && s.dpr > 0.75) {
+      s.dpr = Math.max(0.75, s.dpr * 0.82);
       setDpr(s.dpr);
     }
     s.time = 0;
@@ -144,81 +211,23 @@ function Governor({ maxDpr }: { maxDpr: number }) {
   return null;
 }
 
-function Backdrop({ uniforms }: { uniforms: StageUniforms }) {
-  const r = useDisposable(() => ({ plane: new THREE.PlaneGeometry(2, 2), material: createBackdropMaterial(uniforms) }));
-  return <mesh geometry={r.plane} material={r.material} frustumCulled={false} renderOrder={-10} />;
-}
-
-/**
- * Compiles every material in the background, including objects that appear later, before anything
- * is drawn. Drawing first would make the browser compile them all at once and freeze the page.
- */
-function Warmup({ onCompiled, onReady }: { onCompiled: () => void; onReady: () => void }) {
-  const get = useThree((state) => state.get);
-  const frames = useRef(0);
-  useEffect(() => {
-    let active = true;
-    const { gl, scene, camera } = get();
-    const proceed = () => {
-      if (active) onCompiled();
-    };
-    // If a driver never reports back, draw anyway: slower to appear, but never stuck.
-    const fallback = window.setTimeout(proceed, 3000);
-    gl.compileAsync(scene, camera).then(proceed, proceed);
-    return () => {
-      active = false;
-      window.clearTimeout(fallback);
-    };
-  }, [get, onCompiled]);
-  useFrame(() => {
-    frames.current += 1;
-    if (frames.current === 3) onReady();
-  });
-  return null;
-}
-
 interface StageSceneProps {
-  stage: RefObject<HTMLElement | null>;
+  drive: Drive;
   quality: Quality;
   running: boolean;
   onReady: () => void;
 }
 
-/** Objects are built one after another, so the page can respond between them. */
-const STEPS = 5;
-
-export default function StageScene({ stage, quality, running, onReady }: StageSceneProps) {
-  const progress = useRef(0);
-  const [compiled, setCompiled] = useState(false);
-  const handleCompiled = useCallback(() => setCompiled(true), []);
-  const [step, setStep] = useState(0);
-  useEffect(() => {
-    if (step >= STEPS) return;
-    const timer = window.setTimeout(() => setStep(step + 1), 40);
-    return () => window.clearTimeout(timer);
-  }, [step]);
-  const advance = useCallback((value: number) => {
-    progress.current = value;
-  }, []);
-  const uniforms = useMemo(() => createStageUniforms(), []);
+export default function StageScene(props: StageSceneProps) {
   return (
     <Canvas
       aria-hidden
-      dpr={[1, quality.maxDpr]}
-      frameloop={running && compiled ? "always" : "never"}
+      dpr={[1, props.quality.maxDpr]}
+      frameloop="demand"
       camera={{ fov: 30, near: 0.4, far: 60 }}
-      gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.NeutralToneMapping }}
+      gl={{ antialias: props.quality.antialias, powerPreference: "high-performance", toneMapping: THREE.NeutralToneMapping, preserveDrawingBuffer: false }}
     >
-      <Studio />
-      <Rig stage={stage} onProgress={advance} uniforms={uniforms} />
-      <Governor maxDpr={quality.maxDpr} />
-      <Backdrop uniforms={uniforms} />
-      {step > 0 && <Wire quality={quality} progress={progress} />}
-      {step > 1 && <ElectricalSet quality={quality} progress={progress} />}
-      {step > 2 && <Droplet quality={quality} progress={progress} />}
-      {step > 2 && <WaterSurface quality={quality} uniforms={uniforms} progress={progress} />}
-      {step > 3 && <FilterSet quality={quality} progress={progress} />}
-      {step >= STEPS && <Warmup onCompiled={handleCompiled} onReady={onReady} />}
+      <Film {...props} />
     </Canvas>
   );
 }

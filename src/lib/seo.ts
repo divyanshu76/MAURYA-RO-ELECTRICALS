@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { addressLine, business, mapLinkUrl, siteUrl } from "./site";
-import { services, type Service } from "./services";
+import { services, type Question, type Service } from "./services";
 
 export function pageMetadata(input: { title: string; description: string; path: string }): Metadata {
   const { title, description, path } = input;
@@ -23,6 +23,11 @@ export function pageMetadata(input: { title: string; description: string; path: 
 }
 
 const businessId = `${siteUrl}/#business`;
+const ownerId = `${siteUrl}/#owner`;
+const areaServed = [
+  { "@type": "Place", name: "Ratanpura, Mau, Uttar Pradesh" },
+  { "@type": "City", name: "Mau, Uttar Pradesh" },
+];
 
 export function localBusinessSchema() {
   return {
@@ -33,10 +38,10 @@ export function localBusinessSchema() {
     alternateName: business.alternateName,
     url: siteUrl,
     image: `${siteUrl}/images/og.jpg`,
-    logo: `${siteUrl}/icon.svg`,
+    logo: `${siteUrl}/images/logo.png`,
     telephone: business.phone.e164,
     email: business.email,
-    founder: { "@type": "Person", name: business.owner },
+    founder: { "@type": "Person", "@id": ownerId, name: business.owner, jobTitle: "Owner", worksFor: { "@id": businessId } },
     foundingDate: business.udyam.commenced.iso,
     address: {
       "@type": "PostalAddress",
@@ -47,7 +52,7 @@ export function localBusinessSchema() {
       addressCountry: business.address.country,
     },
     hasMap: mapLinkUrl,
-    areaServed: { "@type": "City", name: "Mau, Uttar Pradesh" },
+    areaServed,
     identifier: { "@type": "PropertyValue", propertyID: "Udyam Registration Number", value: business.udyam.number },
     description: `Home wiring, lighting, plumbing and RO water purifier installation at ${addressLine}.`,
     hasOfferCatalog: {
@@ -70,7 +75,33 @@ export function serviceSchema(service: Service) {
     description: service.metaDescription,
     url: `${siteUrl}/${service.slug}`,
     provider: { "@type": "HomeAndConstructionBusiness", "@id": businessId, name: business.name },
-    areaServed: { "@type": "City", name: "Mau, Uttar Pradesh" },
+    areaServed,
+  };
+}
+
+export function websiteSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
+    name: business.name,
+    alternateName: business.alternateName,
+    url: siteUrl,
+    inLanguage: "en-IN",
+    publisher: { "@id": businessId },
+  };
+}
+
+/** Only for questions whose answers are printed on the same page. */
+export function faqSchema(questions: Question[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: questions.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
   };
 }
 

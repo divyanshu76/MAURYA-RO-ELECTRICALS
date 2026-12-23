@@ -6,13 +6,16 @@ import { ExperienceCounter } from "@/components/experience-counter";
 import { OwnerPhoto } from "@/components/owner-photo";
 import { Panel } from "@/components/panel";
 import { Process } from "@/components/process";
+import { JsonLd } from "@/components/json-ld";
+import { Questions } from "@/components/questions";
 import { Registration } from "@/components/registration";
 import { ServiceCards } from "@/components/service-cards";
 import { Stage } from "@/components/stage/stage";
 import { Testimonials } from "@/components/testimonials";
 import { WorkGallery } from "@/components/work-gallery";
 import { getPhotos } from "@/lib/photos";
-import { pageMetadata } from "@/lib/seo";
+import { faqSchema, pageMetadata, websiteSchema } from "@/lib/seo";
+import { localQuestions } from "@/lib/services";
 
 export const metadata: Metadata = pageMetadata({
   title: "Wiring, Lighting, Plumbing and RO Installation in Mau",
@@ -25,6 +28,8 @@ export default async function HomePage() {
   const photos = (await getPhotos("electrical", "lighting", "plumbing", "ro")).slice(0, 6);
   return (
     <>
+      <JsonLd data={websiteSchema()} />
+      <JsonLd data={faqSchema(localQuestions)} />
       <Stage />
 
       <Panel tone="frost">
@@ -63,6 +68,13 @@ export default async function HomePage() {
           {photos.length > 0 && <Link className="link font-ui font-semibold" href="/projects">See every photo</Link>}
         </div>
         <WorkGallery photos={photos} />
+      </Panel>
+
+      <Panel tone="mist">
+        <div className="grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-20">
+          <h2 data-reveal="title" className="text-section">Installation in Mau and Ratanpura</h2>
+          <Questions items={localQuestions} />
+        </div>
       </Panel>
 
       <Registration />
