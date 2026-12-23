@@ -18,7 +18,7 @@ import { faqSchema, pageMetadata, websiteSchema } from "@/lib/seo";
 import { localQuestions } from "@/lib/services";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Wiring, Lighting, Plumbing and RO Installation in Mau",
+  title: "Wiring and RO Installation in Mau",
   description:
     "MAURYA RO & ELECTRICALS installs home wiring, lighting, plumbing and RO water purifiers in Ratanpura and Mau. Experience since 2009. +91 96549 22408.",
   path: "/",

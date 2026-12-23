@@ -5,6 +5,7 @@ import { ContactButtons } from "@/components/contact-buttons";
 import { ContactSection } from "@/components/contact-section";
 import { InstallationDiagram } from "@/components/diagrams";
 import { JsonLd } from "@/components/json-ld";
+import { LinkedText } from "@/components/linked-text";
 import { PageHero } from "@/components/page-hero";
 import { Panel } from "@/components/panel";
 import { Questions } from "@/components/questions";
@@ -75,14 +76,28 @@ export default async function ServicePage({ params }: PageProps) {
       <Panel tone="frost">
         <div className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
           <h2 data-reveal="title" className="text-section">{service.workHeading}</h2>
-          <dl data-reveal="list">
-            {service.work.map((item) => (
-              <div key={item.title} className="border-t border-slate/35 py-6 first:border-0 first:pt-0">
-                <dt className="font-display text-card">{item.title}</dt>
-                <dd className="mt-2 max-w-[56ch] text-lead">{item.detail}</dd>
-              </div>
-            ))}
-          </dl>
+          {service.workInOrder ? (
+            <ol data-reveal="list">
+              {service.work.map((item, index) => (
+                <li key={item.title} className="grid grid-cols-[3.5rem_1fr] border-t border-slate/35 py-6 first:border-0 first:pt-0">
+                  <span aria-hidden className="font-display text-card">{index + 1}</span>
+                  <div>
+                    <h3 className="font-display text-card font-normal">{item.title}</h3>
+                    <p className="mt-2 max-w-[56ch] text-lead"><LinkedText text={item.detail} /></p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <dl data-reveal="list">
+              {service.work.map((item) => (
+                <div key={item.title} className="border-t border-slate/35 py-6 first:border-0 first:pt-0">
+                  <dt className="font-display text-card">{item.title}</dt>
+                  <dd className="mt-2 max-w-[56ch] text-lead"><LinkedText text={item.detail} /></dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
         {service.diagram && (
           <figure className="mt-20 grid items-center gap-10 rounded-[var(--radius-card)] bg-dew p-7 sm:p-12 lg:mt-28 lg:grid-cols-2 lg:gap-16">

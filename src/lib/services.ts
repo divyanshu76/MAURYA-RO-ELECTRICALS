@@ -22,7 +22,10 @@ export interface Service {
   metaTitle: string;
   metaDescription: string;
   workHeading: string;
+  /** `detail` may hold internal links, written as [label](/path). */
   work: { title: string; detail: string }[];
+  /** The work items are steps done in this order, so number them. */
+  workInOrder?: boolean;
   whenHeading: string;
   when: string[];
   send: string[];
@@ -42,7 +45,7 @@ export const services: Service[] = [
     heading: "Home wiring installation in Mau",
     intro:
       "Wiring for a new house, an extra room or a full rewire during rebuilding. Circuits are planned first, then fitted and tested.",
-    metaTitle: "Home Electrical Wiring Installation in Mau",
+    metaTitle: "Home Wiring Installation in Mau",
     metaDescription:
       "House wiring installation in Ratanpura and Mau: new circuits, switchboards, MCB boards, sockets and earthing. Call or WhatsApp +91 96549 22408.",
     workHeading: "What gets installed",
@@ -51,7 +54,7 @@ export const services: Service[] = [
       { title: "Switchboards and sockets", detail: "Boards at a sensible height, with heavier sockets for the appliances that need them." },
       { title: "MCB boards", detail: "Separate protection for each circuit, so one fault does not put the whole house in the dark." },
       { title: "Earthing connection", detail: "An earth path from the points back to your earthing." },
-      { title: "Appliance points", detail: "Dedicated points for a geyser, pump, cooler or RO purifier." },
+      { title: "Appliance points", detail: "Dedicated points for a geyser, pump, cooler or [RO purifier](/ro-installation)." },
     ],
     whenHeading: "Call before the plaster goes on",
     when: [
@@ -90,7 +93,7 @@ export const services: Service[] = [
       { title: "Ceiling and wall lights", detail: "Tube lights, bulbs, brackets and pendants, fixed securely and wired to a switch." },
       { title: "LED panels", detail: "Surface or recessed panels, set out evenly across the ceiling." },
       { title: "Outdoor lights", detail: "Lights for gates, courtyards and shopfronts, using fittings made for outdoor use." },
-      { title: "New points and switches", detail: "A new light point where there is none, with the switch where you reach for it." },
+      { title: "New points and switches", detail: "A [new wired point](/electrical-installation) where there is none, with the switch where you reach for it." },
     ],
     whenHeading: "Good times to call",
     when: [
@@ -124,7 +127,7 @@ export const services: Service[] = [
       { title: "Water supply lines", detail: "Pipes from the tank or tap line to each place you need water." },
       { title: "Taps and valves", detail: "Taps, mixers and shut-off valves, so one room can be isolated from the rest." },
       { title: "Kitchen and bathroom connections", detail: "Inlet and outlet connections for sinks, basins and fittings." },
-      { title: "Purifier water points", detail: "An inlet with its own valve and a drain line, ready for an RO purifier." },
+      { title: "Purifier water points", detail: "An inlet with its own valve and a drain line, ready for an [RO purifier](/ro-installation)." },
     ],
     whenHeading: "Good times to call",
     when: [
@@ -150,14 +153,15 @@ export const services: Service[] = [
     heading: "RO purifier installation in Mau",
     intro:
       "A purifier needs a sound wall, a steady inlet, a proper drain and its own power point. All four are planned together here.",
-    metaTitle: "RO Water Purifier Installation in Mau",
+    metaTitle: "RO Purifier Installation in Mau",
     metaDescription:
       "RO water purifier installation in Ratanpura and Mau: wall mounting, water inlet, drain line, power point and first flush. WhatsApp +91 96549 22408.",
     workHeading: "What the installation covers",
+    workInOrder: true,
     work: [
-      { title: "Position", detail: "Near water, drain and power, at a height that is easy to use." },
+      { title: "Position", detail: "Near water, a drain and a [power point](/electrical-installation), at a height that is easy to use." },
       { title: "Mounting", detail: "The unit is fixed level and secure on the wall, or set under the counter." },
-      { title: "Inlet", detail: "A connection to your tap line or tank, with a valve to shut the water off." },
+      { title: "Inlet", detail: "A connection to your [tap line or tank](/plumbing-installation), with a valve to shut the water off." },
       { title: "Drain", detail: "A line that takes the reject water to a drain, or to a bucket for reuse." },
       { title: "Flush and check", detail: "The first water is run through and every joint is checked for leaks." },
     ],
@@ -185,9 +189,9 @@ export const services: Service[] = [
 /** Who, where and how to ask. Shown on the home page; what each job includes is answered on its own page. */
 export const localQuestions: Question[] = [
   { q: "Who provides electrical wiring installation in Mau?", a: "MAURYA RO & ELECTRICALS, run by Ram Bhavan Maurya from Ratanpura Sabzi Mandi on NH 36, installs home wiring in Mau: new circuits, switchboards, sockets, MCB boards and earthing connections." },
-  { q: "Where can I get lighting installation in Mau?", a: "From the same shop in Ratanpura. It fits ceiling lights, LED panels and outdoor lights, and adds new points and switches where you need them." },
+  { q: "Where can I get lighting installation in Mau?", a: "MAURYA RO & ELECTRICALS in Ratanpura fits ceiling lights, LED panels and outdoor lights in Mau, and adds new points and switches where you need them." },
   { q: "Who provides plumbing installation in Ratanpura?", a: "MAURYA RO & ELECTRICALS installs water lines, taps, valves, and kitchen and bathroom connections in Ratanpura and Mau." },
-  { q: "Where can I get an RO water purifier installed in Mau?", a: "Call or WhatsApp +91 96549 22408. Send the brand and model with a photo of the wall. Mounting, water inlet, drain and power point are planned together." },
+  { q: "Where can I get an RO water purifier installed in Mau?", a: "MAURYA RO & ELECTRICALS installs RO water purifiers in Mau and Ratanpura. Call or WhatsApp +91 96549 22408 and send the brand and model with a photo of the wall. Mounting, water inlet, drain and power point are planned together." },
 ];
 
 export const serviceNames = services.map((s) => s.name);

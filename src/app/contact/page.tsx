@@ -6,7 +6,7 @@ import { Panel } from "@/components/panel";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contact and Directions, Ratanpura Mau",
+  title: "Contact and Directions in Mau",
   description:
     "Call or WhatsApp +91 96549 22408 about wiring, lighting, plumbing or RO installation. Ratanpura Sabzi Mandi, NH 36, Mau, Uttar Pradesh 221706.",
   path: "/contact",
