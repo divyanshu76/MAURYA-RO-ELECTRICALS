@@ -36,6 +36,19 @@ const areaServed = [
   { "@type": "City", name: "Mau, Uttar Pradesh" },
 ];
 
+/** The owner, described once inside the business. Other schemas point here by @id. */
+const owner = {
+  "@type": "Person",
+  "@id": ownerId,
+  name: business.owner,
+  url: `${siteUrl}/about`,
+  image: `${siteUrl}/images/ram-bhavan-maurya.webp`,
+  jobTitle: "Owner",
+  description: `Owner of ${business.name} in Ratanpura, Mau, with professional installation experience since ${business.experienceSince}.`,
+  knowsAbout: services.map((s) => s.name),
+  worksFor: { "@id": businessId },
+};
+
 export function localBusinessSchema() {
   return {
     "@context": "https://schema.org",
@@ -48,7 +61,7 @@ export function localBusinessSchema() {
     logo: `${siteUrl}/images/logo.png`,
     telephone: business.phone.e164,
     email: business.email,
-    founder: { "@type": "Person", "@id": ownerId, name: business.owner, jobTitle: "Owner", worksFor: { "@id": businessId } },
+    founder: owner,
     foundingDate: business.udyam.commenced.iso,
     address: {
       "@type": "PostalAddress",
@@ -103,6 +116,7 @@ export function pageSchema(page: PageInfo, type: PageType = "WebPage") {
     inLanguage: "en-IN",
     isPartOf: { "@type": "WebSite", "@id": `${siteUrl}/#website`, name: business.name, url: siteUrl },
     about: { "@id": businessId },
+    ...(type === "AboutPage" && { mainEntity: { "@id": ownerId } }),
   };
 }
 

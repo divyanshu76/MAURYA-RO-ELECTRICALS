@@ -41,10 +41,14 @@ export default async function AboutPage() {
       </PageHero>
 
       <Panel tone="frost">
-        <div className="grid gap-14 lg:grid-cols-[6fr_6fr] lg:gap-20">
+        <div className="grid items-start gap-14 lg:grid-cols-[6fr_6fr] lg:gap-20">
           <ExperienceCounter />
           <div className="space-y-6 text-lead">
-            <h2 data-reveal="title" className="text-section">Why wiring and water belong together</h2>
+            <h2 data-reveal="title" className="text-section">Ram Bhavan Maurya, the owner</h2>
+            <p data-reveal="text">
+              Ram Bhavan Maurya has worked professionally in electrical and water installation since 2009. The shop in Ratanpura installs home wiring, lighting, plumbing and RO water purifiers across Ratanpura and Mau.
+            </p>
+            <h2 data-reveal="title" className="pt-6 text-section">Why wiring and water belong together</h2>
             <p data-reveal="text">
               An RO purifier is half plumbing and half electrical. It has an inlet and a drain, and it also has a pump and a power supply. A geyser is the same.
             </p>
