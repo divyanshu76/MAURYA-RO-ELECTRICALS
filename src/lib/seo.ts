@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { addressLine, business, mapLinkUrl, siteUrl } from "./site";
+import { addressLine, business, mapLinkUrl, ownerPhotoUrl, siteUrl } from "./site";
 import { services, type Question, type Service } from "./services";
 
 export interface PageInfo {
@@ -36,13 +36,24 @@ const areaServed = [
   { "@type": "City", name: "Mau, Uttar Pradesh" },
 ];
 
+/** The real photograph shown on the About page. */
+const ownerPhoto = {
+  "@type": "ImageObject",
+  "@id": `${siteUrl}/about#owner-photo`,
+  url: ownerPhotoUrl,
+  contentUrl: ownerPhotoUrl,
+  width: 1536,
+  height: 1024,
+  caption: `${business.owner}, owner of ${business.name}`,
+};
+
 /** The owner, described once inside the business. Other schemas point here by @id. */
 const owner = {
   "@type": "Person",
   "@id": ownerId,
   name: business.owner,
   url: `${siteUrl}/about`,
-  image: `${siteUrl}/images/ram-bhavan-maurya.webp`,
+  image: ownerPhotoUrl,
   jobTitle: "Owner",
   description: `Owner of ${business.name} in Ratanpura, Mau, with professional installation experience since ${business.experienceSince}.`,
   knowsAbout: services.map((s) => s.name),
@@ -116,7 +127,7 @@ export function pageSchema(page: PageInfo, type: PageType = "WebPage") {
     inLanguage: "en-IN",
     isPartOf: { "@type": "WebSite", "@id": `${siteUrl}/#website`, name: business.name, url: siteUrl },
     about: { "@id": businessId },
-    ...(type === "AboutPage" && { mainEntity: { "@id": ownerId } }),
+    ...(type === "AboutPage" && { mainEntity: { "@id": ownerId }, primaryImageOfPage: ownerPhoto }),
   };
 }
 

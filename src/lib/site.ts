@@ -48,6 +48,7 @@ export const business = {
 } as const;
 
 export const addressLine = `${business.address.street}, ${business.address.city}, ${business.address.state} ${business.address.pin}`;
+export const ownerPhotoUrl = `${siteUrl}/images/ram-bhavan-maurya.webp`;
 export const telHref = `tel:${business.phone.e164}`;
 export const mailHref = `mailto:${business.email}`;
 
